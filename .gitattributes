@@ -1,0 +1,13 @@
+# Keep Unix line endings for files that run inside Linux containers or bash, even when the repo is
+# cloned on Windows (git's core.autocrlf would otherwise turn them into CRLF and break them with
+# "/bin/bash^M: bad interpreter").
+* text=auto
+*.sh text eol=lf
+*.conf text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.json text eol=lf
+*.sql text eol=lf
+Dockerfile text eol=lf
+.env.example text eol=lf
+*.ico binary

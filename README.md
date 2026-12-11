@@ -360,9 +360,11 @@ Tests: `cd backend && mvn test` and `cd frontend && npx ng test --watch=false`.
 
 | Symptom | Likely cause |
 |---|---|
+| `init-databases.sh: /bin/bash^M: bad interpreter`, then Keycloak fails with `role "keycloak" does not exist` | Windows line endings (CRLF) in the shell script. The repo's `.gitattributes` now forces LF. Re-checkout the files (`git rm --cached -r -q . && git reset --hard`), then `docker compose down -v` and `docker compose up --build`. |
 | Login page says "Invalid parameter: redirect_uri" | The app isn't on `http://localhost:4200`. Keycloak only accepts registered redirect URIs. |
 | Every API call is 401 | Token `iss` doesn't match `KEYCLOAK_ISSUER_URI`, or `aud` lacks `expense-api`. Check `/api/me` with `curl` and the backend log. |
 | Admin pages show "identity provider could not be reached" | `KEYCLOAK_ADMIN_CLIENT_SECRET` in the backend differs from `KC_ADMIN_SERVICE_SECRET` used at realm import. |
+| Postgres init script didn't run after a fix | It only runs on an empty volume. `docker compose down -v` deletes the volume so it runs again. |
 | I changed the realm file but nothing changed | Keycloak imports a realm only if it doesn't exist yet. Run `docker compose down -v` (deletes all data) and start again. |
 | CORS error in the browser console | The page's origin isn't in `CORS_ALLOWED_ORIGINS`. |
 | A role change doesn't apply | The user's current access token was issued before the change. Wait up to 5 minutes or log in again. |
