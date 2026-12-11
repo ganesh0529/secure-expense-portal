@@ -1,0 +1,61 @@
+# All environment-specific values and secrets come from environment variables (see .env.example).
+# The defaults after ":" are for running locally against `docker compose up keycloak postgres`.
+spring:
+  application:
+    name: expense-portal-backend
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/expenses}
+    username: ${DB_USER:expense_app}
+    password: ${DB_PASSWORD:change-me-app-db-password}
+  jpa:
+    open-in-view: false        # don't keep DB connections open while rendering responses
+    hibernate:
+      ddl-auto: validate       # Flyway owns the schema; Hibernate only checks it matches
+  flyway:
+    enabled: true
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          # "iss" claim must equal this. It is the URL the BROWSER uses for Keycloak.
+          issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8180/realms/expense-portal}
+          # Where to download the public signing keys. Inside Docker the backend reaches Keycloak by
+          # its service name, so this can differ from the issuer. When both are set, Spring fetches keys
+          # from jwk-set-uri and still validates "iss" against issuer-uri.
+          jwk-set-uri: ${KEYCLOAK_JWK_SET_URI:http://localhost:8180/realms/expense-portal/protocol/openid-connect/certs}
+          # "aud" must contain our API. Stops tokens that were issued for some other app from working here.
+          audiences: expense-api
+
+server:
+  error:
+    include-stacktrace: never
+    include-message: never
+  # Behind a reverse proxy / load balancer, trust X-Forwarded-* so request.getRemoteAddr() and
+  # https detection (for HSTS) are correct.
+  forward-headers-strategy: framework
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health   # expose only health; metrics/env/heapdump would leak internals
+  endpoint:
+    health:
+      show-details: never
+
+app:
+  security:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:4200}
+    rate-limit:
+      requests-per-minute: ${RATE_LIMIT_PER_MINUTE:60}
+  keycloak:
+    server-url: ${KEYCLOAK_SERVER_URL:http://localhost:8180}
+    realm: ${KEYCLOAK_REALM:expense-portal}
+    admin-client-id: ${KEYCLOAK_ADMIN_CLIENT_ID:expense-admin-service}
+    admin-client-secret: ${KEYCLOAK_ADMIN_CLIENT_SECRET:}
+
+logging:
+  level:
+    org.springframework.security: INFO
+    # Set to DEBUG or TRACE to watch the security filter chain process every request:
+    # org.springframework.security.web.FilterChainProxy: DEBUG

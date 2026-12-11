@@ -1,0 +1,8 @@
+# The demo password and the placeholder values in .env.example are intentionally public.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Demo-only values documented in the README"
+paths = ['''\.env\.example$''']
+regexes = ['''Passw0rd!''', '''change-me[-a-z]*''', '''test-secret-123''']
