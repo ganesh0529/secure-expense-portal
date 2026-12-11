@@ -10,6 +10,8 @@ A hands-on learning project for **OAuth 2.0 / OpenID Connect, JWTs and role-base
 | Database | PostgreSQL 18 + Flyway |
 | Runtime | Docker Compose |
 
+> Preparing for interviews? See **[INTERVIEW.md](INTERVIEW.md)**: 25 questions and answers on OAuth 2.0, JWT and Spring Security, all tied to this code.
+
 The app itself is small on purpose: employees submit expenses, managers approve them, admins manage roles and read the audit log. Every feature exists to show one security idea.
 
 | Role | Can do | Main security idea |
