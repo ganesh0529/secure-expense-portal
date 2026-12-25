@@ -31,7 +31,7 @@ services:
       retries: 20
 
   keycloak:
-    image: quay.io/keycloak/keycloak:26.8.2
+    image: quay.io/keycloak/keycloak:26.8.4-2
     # start-dev = HTTP allowed, caching relaxed. For production use "start" with TLS and a hostname.
     command: ["start-dev", "--import-realm"]
     restart: unless-stopped
